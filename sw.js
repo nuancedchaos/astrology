@@ -1,6 +1,6 @@
 // Lets the installed app open without a connection after the first visit.
 // Bump VERSION whenever index.html changes so phones pick up the new copy.
-const VERSION = 'bat-2026-12-07b';
+const VERSION = 'bat-2026-12-07c';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './astronomy.browser.min.js', './tz.js'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

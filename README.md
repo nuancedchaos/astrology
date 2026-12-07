@@ -19,7 +19,7 @@ There are no accounts, ads, or tracking. Everything you enter is saved in your o
 - A different phone, computer or browser starts empty.
 - Clearing your browser's site data erases what's saved.
 
-So use **Tools › Download backup (.json)** now and then. To move people to another device, download a backup there and open it on the other device with **Import / restore…**, choosing **Merge**.
+So use **Tools › Download backup (.json)** now and then. The app reminds you after every 5 visits (or a month) without a backup. To move people to another device, download a backup there and open it on the other device with **Import / restore…**, choosing **Merge**.
 
 ## What's in this folder
 

@@ -296,6 +296,7 @@
   <div class="backup-nudge" id="backup-nudge">
     <span id="backup-nudge-text"></span>
     <button class="secondary" id="btn-nudge-backup">Back up now</button>
+    <button class="secondary" id="btn-nudge-later">Later</button>
   </div>
 
   <div class="sys-toggle" id="sys-toggle">
@@ -1941,7 +1942,19 @@ function buildBackupPayload() {
 const LAST_BACKUP_KEY = 'bat_last_backup';
 
 function loadLastBackup() { try { return JSON.parse(localStorage.getItem(LAST_BACKUP_KEY) || 'null'); } catch (e) { return null; } }
+/* Visits since the last backup: a new visit is an open more than 30 minutes after the previous one. */
+const VISITS_KEY = 'bat_visits_since_backup', LAST_OPEN_KEY = 'bat_last_open', VISITS_BEFORE_REMINDER = 5;
+let nudgeSnoozed = false;
+function visitsSinceBackup() { try { return parseInt(localStorage.getItem(VISITS_KEY) || '0', 10) || 0; } catch (e) { return 0; } }
+(function countVisit() {
+  try {
+    const now = Date.now(), last = parseInt(localStorage.getItem(LAST_OPEN_KEY) || '0', 10) || 0;
+    if (now - last > 30 * 60000) localStorage.setItem(VISITS_KEY, String(visitsSinceBackup() + 1));
+    localStorage.setItem(LAST_OPEN_KEY, String(now));
+  } catch (e) {}
+})();
 function recordBackup(method, url) {
+  try { localStorage.setItem(VISITS_KEY, '0'); } catch (e) {}
   try { localStorage.setItem(LAST_BACKUP_KEY, JSON.stringify({ at: new Date().toISOString(), method, url: url || null })); } catch (e) {}
   renderBackupInfo();
 }
@@ -1956,6 +1969,7 @@ function lastBackupText() {
 function backupIsStale() {
   const lb = loadLastBackup();
   if (!lb || !lb.at) return true;
+  if (visitsSinceBackup() >= VISITS_BEFORE_REMINDER) return true;
   return (Date.now() - new Date(lb.at).getTime()) > 30 * 86400000;
 }
 function renderBackupInfo() {
@@ -1966,13 +1980,15 @@ function renderBackupInfo() {
   if (infoLine) infoLine.textContent = lastBackupText();
   const nudge = document.getElementById('backup-nudge');
   if (nudge) {
-    const show = stale && PEOPLE.length > 0;
+    const show = stale && PEOPLE.length > 0 && !nudgeSnoozed;
     nudge.classList.toggle('show', show);
     if (show) {
-      const lb = loadLastBackup();
-      document.getElementById('backup-nudge-text').textContent = lb && lb.at
-        ? `It's been over a month since your last backup (${new Date(lb.at).toLocaleDateString()}).`
-        : `You have ${PEOPLE.length} ${PEOPLE.length === 1 ? 'person' : 'people'} saved and no backup yet.`;
+      const lb = loadLastBackup(), visits = visitsSinceBackup();
+      document.getElementById('backup-nudge-text').textContent = !(lb && lb.at)
+        ? `You have ${PEOPLE.length} ${PEOPLE.length === 1 ? 'person' : 'people'} saved and no backup yet.`
+        : visits >= VISITS_BEFORE_REMINDER
+          ? `You've used the app ${visits} times since your last backup (${new Date(lb.at).toLocaleDateString()}).`
+          : `It's been over a month since your last backup (${new Date(lb.at).toLocaleDateString()}).`;
     }
   }
 }
@@ -2007,10 +2023,12 @@ async function downloadBackupFile() {
 document.getElementById('btn-backup-download').addEventListener('click', downloadBackupFile);
 
 
-document.getElementById('btn-nudge-backup').addEventListener('click', () => {
+document.getElementById('btn-nudge-backup').addEventListener('click', async () => {
   showTab('tools');
   document.getElementById('btn-backup-download').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  await downloadBackupFile();
 });
+document.getElementById('btn-nudge-later').addEventListener('click', () => { nudgeSnoozed = true; renderBackupInfo(); });
 
 document.getElementById('btn-backup-restore-pick').addEventListener('click', () => {
   document.getElementById('restore-file-input').click();
@@ -2144,7 +2162,7 @@ function renderReadme(box) {
     <p class="hint">Everything you enter is saved in this browser on this device. Nothing is sent anywhere, and there's no account. That also means a different browser, phone or computer starts empty, and clearing your browser's site data erases what's here. Keep a backup.</p>
 
     <h3 style="font-family:'Cormorant Garamond',serif;margin:16px 0 4px;">Backing up and restoring</h3>
-    <p class="hint"><strong><span data-last-backup></span></strong> A reminder shows at the top of the app once a month has passed.<br>
+    <p class="hint"><strong><span data-last-backup></span></strong> A reminder shows at the top of the app after 5 visits or a month without a backup, whichever comes first. <strong>Back up now</strong> saves the file right away; <strong>Later</strong> hides the reminder until your next visit.<br>
       <strong>Download backup (.json)</strong> (Tools) saves everything as one file, "Browser Astrology Tool backup YYYY-MM-DD.json". Keep it somewhere safe, such as your cloud storage or email.<br>
       <strong>Import / restore…</strong> opens a backup file. You'll see how many people are in it and choose <strong>Merge</strong> (safe: adds and updates, never erases) or <strong>Replace</strong> (erases what's here first; it asks twice).</p>
 
@@ -2178,6 +2196,7 @@ function renderReadme(box) {
 
     <h3 style="font-family:'Cormorant Garamond',serif;margin:16px 0 4px;">Changelog</h3>
     <ul class="changelog hint">
+      <li><strong>2026-12-07</strong> — Backup reminder after every 5 visits (or a month), with Back up now and Later buttons.</li>
       <li><strong>2026-12-07</strong> — First public version.</li>
     </ul>
   `;
