@@ -28,16 +28,20 @@ So use **Tools › Download backup (.json)** now and then. To move people to ano
 | `index.html` | The whole app |
 | `manifest.json`, `icon-*.png`, `apple-touch-icon.png` | Let phones install it with its own icon |
 | `sw.js` | Lets the installed app open offline. Change `VERSION` in it whenever `index.html` changes |
-| `lib/` | Two open-source libraries the app uses, with their licenses |
+| `astronomy.browser.min.js`, `tz.js` | Two open-source libraries the app uses. Their licenses are in the two `LICENSE-…` files |
 
 ## Credits
 
 - Sidereal sign boundaries follow the True Sidereal Midpoint Method as taught by Mastering the Zodiac (masteringthezodiac.com).
-- Planet positions: [astronomy-engine](https://github.com/cosinekitty/astronomy) by Don Cross (MIT License, see `lib/LICENSE-astronomy-engine.txt`).
-- Time zone lookup: [tz-lookup](https://github.com/darkskyapp/tz-lookup) (CC0, see `lib/LICENSE-tz-lookup.txt`).
+- Planet positions: [astronomy-engine](https://github.com/cosinekitty/astronomy) by Don Cross (MIT License, see `LICENSE-astronomy-engine.txt`).
+- Time zone lookup: [tz-lookup](https://github.com/darkskyapp/tz-lookup) (CC0, see `LICENSE-tz-lookup.txt`).
 - Interpretation text is original writing for this app.
 
 Made by Jen Marin, Old Growth Healing Arts, Olympia, Washington.
+
+## License
+
+The MIT and CC0 licenses GitHub shows for this repository cover only the two libraries above. The app itself (its code, design and interpretation writing) is © Jen Marin, all rights reserved. You're welcome to use the app; please ask before copying or reusing it.
 
 ## Updating
 
